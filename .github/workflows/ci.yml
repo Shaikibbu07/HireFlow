@@ -61,5 +61,5 @@ jobs:
         run: |
           cd frontend
           npm ci
-          npm test -- --watchAll=false
+          npm test
           npm run build
