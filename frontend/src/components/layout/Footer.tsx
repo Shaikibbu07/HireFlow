@@ -9,7 +9,7 @@ export const Footer: React.FC = () => (
   }}>
     <div className="container" style={{ textAlign: 'center', color: '#64748b', fontSize: '0.85rem' }}>
       <p style={{ marginBottom: '6px' }}>© 2026 <strong>HireFlow</strong>. Complete Recruitment Lifecycle Platform.</p>
-      <p>Built with Spring Boot 3, React, TypeScript, and PostgreSQL.</p>
+      <p>Built by <strong>Shaik ibraheem dev</strong></p>
     </div>
   </footer>
 );
