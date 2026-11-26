@@ -1,8 +1,6 @@
 import api from './api';
 import { ApiResponse, CandidateProfile, Education, Experience } from '../types';
-import { mockCandidateProfile } from './mockData';
-
-let localProfile = { ...mockCandidateProfile };
+import { demoStore } from './demoStore';
 
 export const candidateService = {
   getProfile: async (): Promise<CandidateProfile> => {
@@ -10,7 +8,7 @@ export const candidateService = {
       const res = await api.get<ApiResponse<CandidateProfile>>('/candidate/profile');
       return res.data.data;
     } catch (err: any) {
-      return localProfile;
+      return demoStore.getCandidateProfile();
     }
   },
 
@@ -19,8 +17,10 @@ export const candidateService = {
       const res = await api.put<ApiResponse<CandidateProfile>>('/candidate/profile', data);
       return res.data.data;
     } catch (err: any) {
-      localProfile = { ...localProfile, ...data };
-      return localProfile;
+      const current = demoStore.getCandidateProfile();
+      const updated = { ...current, ...data };
+      demoStore.saveCandidateProfile(updated);
+      return updated;
     }
   },
 
@@ -29,8 +29,10 @@ export const candidateService = {
       const res = await api.post<ApiResponse<Education>>('/candidate/profile/education', data);
       return res.data.data;
     } catch (err: any) {
+      const profile = demoStore.getCandidateProfile();
       const newEdu: Education = { id: Date.now(), ...data };
-      localProfile.educations = [...localProfile.educations, newEdu];
+      profile.educations = [...profile.educations, newEdu];
+      demoStore.saveCandidateProfile(profile);
       return newEdu;
     }
   },
@@ -40,6 +42,9 @@ export const candidateService = {
       const res = await api.put<ApiResponse<Education>>(`/candidate/profile/education/${id}`, data);
       return res.data.data;
     } catch (err: any) {
+      const profile = demoStore.getCandidateProfile();
+      profile.educations = profile.educations.map(e => (e.id === id ? { ...e, ...data } : e));
+      demoStore.saveCandidateProfile(profile);
       return { id, ...data };
     }
   },
@@ -48,7 +53,9 @@ export const candidateService = {
     try {
       await api.delete(`/candidate/profile/education/${id}`);
     } catch (err: any) {
-      localProfile.educations = localProfile.educations.filter(e => e.id !== id);
+      const profile = demoStore.getCandidateProfile();
+      profile.educations = profile.educations.filter(e => e.id !== id);
+      demoStore.saveCandidateProfile(profile);
     }
   },
 
@@ -57,8 +64,10 @@ export const candidateService = {
       const res = await api.post<ApiResponse<Experience>>('/candidate/profile/experience', data);
       return res.data.data;
     } catch (err: any) {
+      const profile = demoStore.getCandidateProfile();
       const newExp: Experience = { id: Date.now(), ...data };
-      localProfile.experiences = [...localProfile.experiences, newExp];
+      profile.experiences = [...profile.experiences, newExp];
+      demoStore.saveCandidateProfile(profile);
       return newExp;
     }
   },
@@ -68,6 +77,9 @@ export const candidateService = {
       const res = await api.put<ApiResponse<Experience>>(`/candidate/profile/experience/${id}`, data);
       return res.data.data;
     } catch (err: any) {
+      const profile = demoStore.getCandidateProfile();
+      profile.experiences = profile.experiences.map(e => (e.id === id ? { ...e, ...data } : e));
+      demoStore.saveCandidateProfile(profile);
       return { id, ...data };
     }
   },
@@ -76,17 +88,9 @@ export const candidateService = {
     try {
       await api.delete(`/candidate/profile/experience/${id}`);
     } catch (err: any) {
-      localProfile.experiences = localProfile.experiences.filter(e => e.id !== id);
-    }
-  },
-
-  updateSkills: async (skills: string[]): Promise<CandidateProfile> => {
-    try {
-      const res = await api.put<ApiResponse<CandidateProfile>>('/candidate/profile/skills', skills);
-      return res.data.data;
-    } catch (err: any) {
-      localProfile.skills = skills;
-      return localProfile;
+      const profile = demoStore.getCandidateProfile();
+      profile.experiences = profile.experiences.filter(e => e.id !== id);
+      demoStore.saveCandidateProfile(profile);
     }
   },
 };

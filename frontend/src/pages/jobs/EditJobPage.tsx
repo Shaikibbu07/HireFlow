@@ -44,7 +44,7 @@ export const EditJobPage: React.FC = () => {
         title,
         description,
         location,
-        employmentType,
+        employmentType: employmentType as any,
         salaryMin,
         salaryMax,
         requiredSkills: skills,

@@ -58,11 +58,14 @@ export const JobListPage: React.FC = () => {
         marginBottom: '32px',
         textAlign: 'center'
       }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 600, letterSpacing: '0.04em', marginBottom: '16px' }}>
+          <span>⚡ ENTERPRISE RECRUITMENT & HIRING LIFECYCLE PLATFORM</span>
+        </div>
         <h1 style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: '12px' }}>
           Find Your Next Career Move
         </h1>
-        <p style={{ fontSize: '1.1rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto 28px' }}>
-          Explore opportunities from verified companies managing their complete hiring process on HireFlow.
+        <p style={{ fontSize: '1.05rem', opacity: 0.9, maxWidth: '640px', margin: '0 auto 24px', lineHeight: '1.5' }}>
+          Explore verified positions, track your application pipeline in real time, and manage end-to-end recruitment with automated interview scheduling.
         </p>
 
         {/* Search Bar */}
@@ -112,6 +115,16 @@ export const JobListPage: React.FC = () => {
             Search
           </button>
         </form>
+
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '20px', flexWrap: 'wrap', fontSize: '0.82rem', opacity: 0.95 }}>
+          <span>🔒 Spring Security 6 & Stateless JWT</span>
+          <span>•</span>
+          <span>⚡ Finite State Machine Lifecycle</span>
+          <span>•</span>
+          <span>🗄️ PostgreSQL ACID Constraints</span>
+          <span>•</span>
+          <span>🐳 Multi-Stage Docker & CI/CD</span>
+        </div>
       </div>
 
       {/* Results Header */}

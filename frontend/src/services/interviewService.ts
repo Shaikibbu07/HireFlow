@@ -1,23 +1,6 @@
 import api from './api';
 import { ApiResponse, Interview, PagedResponse } from '../types';
-
-let localInterviews: Interview[] = [
-  {
-    id: 1,
-    applicationId: 102,
-    candidateName: 'Sarah Jenkins',
-    candidateEmail: 'sarah@example.com',
-    jobTitle: 'React & TypeScript Frontend Developer',
-    companyName: 'Fintech Nexus',
-    scheduledAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
-    interviewType: 'VIDEO',
-    meetingLink: 'https://meet.google.com/demo-hireflow',
-    interviewerId: 2,
-    interviewerName: 'Alex Turner',
-    result: 'PENDING',
-    createdAt: new Date().toISOString(),
-  },
-];
+import { demoStore } from './demoStore';
 
 export const interviewService = {
   schedule: async (data: any): Promise<Interview> => {
@@ -25,22 +8,24 @@ export const interviewService = {
       const res = await api.post<ApiResponse<Interview>>('/interviews', data);
       return res.data.data;
     } catch (err: any) {
+      const apps = demoStore.getApplications();
+      const app = apps.find(a => a.id === data.applicationId);
       const newInterview: Interview = {
-        id: localInterviews.length + 1,
+        id: Date.now(),
         applicationId: data.applicationId,
-        candidateName: 'Applicant',
-        candidateEmail: 'candidate@example.com',
-        jobTitle: 'Job Opening',
+        candidateName: app?.candidateName || 'Sarah Jenkins',
+        candidateEmail: app?.candidateEmail || 'sarah.candidate@hireflow.com',
+        jobTitle: app?.jobTitle || 'Senior Software Engineer',
+        companyName: app?.companyName || 'CloudScale Technologies',
         scheduledAt: data.scheduledAt,
         interviewType: data.interviewType,
-        meetingLink: data.meetingLink || 'https://meet.google.com/demo-hireflow',
+        meetingLink: data.meetingLink || 'https://meet.google.com/hfw-demo-live',
         interviewerId: 2,
         interviewerName: 'Alex Turner',
         result: 'PENDING',
         createdAt: new Date().toISOString(),
       };
-      localInterviews.push(newInterview);
-      return newInterview;
+      return demoStore.addInterview(newInterview);
     }
   },
 
@@ -49,11 +34,12 @@ export const interviewService = {
       const res = await api.get<PagedResponse<Interview>>('/interviews', { params });
       return res.data;
     } catch (err: any) {
+      const interviews = demoStore.getInterviews();
       return {
-        content: localInterviews,
+        content: interviews,
         page: 0,
         size: 10,
-        totalElements: localInterviews.length,
+        totalElements: interviews.length,
         totalPages: 1,
         last: true,
       };
@@ -65,7 +51,8 @@ export const interviewService = {
       const res = await api.get<ApiResponse<Interview>>(`/interviews/${id}`);
       return res.data.data;
     } catch (err: any) {
-      return localInterviews[0];
+      const interviews = demoStore.getInterviews();
+      return interviews.find(i => i.id === id) || interviews[0];
     }
   },
 
@@ -74,12 +61,14 @@ export const interviewService = {
       const res = await api.put<ApiResponse<Interview>>(`/interviews/${id}`, data);
       return res.data.data;
     } catch (err: any) {
-      const idx = localInterviews.findIndex(i => i.id === id);
+      const interviews = demoStore.getInterviews();
+      const idx = interviews.findIndex(i => i.id === id);
       if (idx !== -1) {
-        localInterviews[idx] = { ...localInterviews[idx], ...data };
-        return localInterviews[idx];
+        interviews[idx] = { ...interviews[idx], ...data };
+        demoStore.saveInterviews(interviews);
+        return interviews[idx];
       }
-      return localInterviews[0];
+      throw new Error('Interview not found');
     }
   },
 
@@ -88,16 +77,18 @@ export const interviewService = {
       const res = await api.patch<ApiResponse<Interview>>(`/interviews/${id}/feedback`, data);
       return res.data.data;
     } catch (err: any) {
-      const idx = localInterviews.findIndex(i => i.id === id);
+      const interviews = demoStore.getInterviews();
+      const idx = interviews.findIndex(i => i.id === id);
       if (idx !== -1) {
-        localInterviews[idx] = {
-          ...localInterviews[idx],
+        interviews[idx] = {
+          ...interviews[idx],
           feedback: data.feedback,
           result: data.result as any,
         };
-        return localInterviews[idx];
+        demoStore.saveInterviews(interviews);
+        return interviews[idx];
       }
-      return localInterviews[0];
+      throw new Error('Interview not found');
     }
   },
 };

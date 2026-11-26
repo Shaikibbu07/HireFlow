@@ -1,8 +1,6 @@
 import api from './api';
-import { ApiResponse, Job, PagedResponse } from '../types';
-import { mockJobs } from './mockData';
-
-let localJobs = [...mockJobs];
+import { ApiResponse, Job, JobRequest, PagedResponse } from '../types';
+import { demoStore } from './demoStore';
 
 export const jobService = {
   searchJobs: async (params?: any): Promise<PagedResponse<Job>> => {
@@ -10,12 +8,13 @@ export const jobService = {
       const res = await api.get<PagedResponse<Job>>('/jobs', { params });
       return res.data;
     } catch (err: any) {
-      // Fallback demo for GitHub Pages
-      let filtered = [...localJobs];
+      let filtered = demoStore.getJobs();
       if (params?.keyword) {
         const kw = params.keyword.toLowerCase();
-        filtered = filtered.filter(
-          j => j.title.toLowerCase().includes(kw) || j.description.toLowerCase().includes(kw)
+        filtered = filtered.filter(j =>
+          j.title.toLowerCase().includes(kw) ||
+          j.description.toLowerCase().includes(kw) ||
+          j.requiredSkills.some(s => s.toLowerCase().includes(kw))
         );
       }
       if (params?.location) {
@@ -25,6 +24,7 @@ export const jobService = {
       if (params?.employmentType) {
         filtered = filtered.filter(j => j.employmentType === params.employmentType);
       }
+
       return {
         content: filtered,
         page: params?.page || 0,
@@ -41,86 +41,87 @@ export const jobService = {
       const res = await api.get<ApiResponse<Job>>(`/jobs/${id}`);
       return res.data.data;
     } catch (err: any) {
-      const found = localJobs.find(j => j.id === id);
-      if (found) return found;
-      return localJobs[0];
+      const jobs = demoStore.getJobs();
+      const job = jobs.find(j => j.id === id);
+      if (job) return job;
+      return jobs[0];
     }
   },
 
-  createJob: async (data: any): Promise<Job> => {
+  createJob: async (data: JobRequest): Promise<Job> => {
     try {
       const res = await api.post<ApiResponse<Job>>('/jobs', data);
       return res.data.data;
     } catch (err: any) {
       const newJob: Job = {
-        id: localJobs.length + 1,
-        title: data.title,
-        description: data.description,
-        location: data.location,
-        employmentType: data.employmentType,
-        experienceMin: data.experienceMin,
-        experienceMax: data.experienceMax,
-        salaryMin: data.salaryMin,
-        salaryMax: data.salaryMax,
-        status: 'DRAFT',
-        deadline: data.deadline,
-        requiredSkills: data.requiredSkills || [],
+        id: Date.now(),
+        ...data,
+        status: 'OPEN',
         recruiterId: 2,
         recruiterName: 'Alex Turner',
-        companyName: 'HireFlow Partner',
+        companyId: 1,
+        companyName: 'CloudScale Technologies',
         createdAt: new Date().toISOString(),
       };
-      localJobs.unshift(newJob);
-      return newJob;
+      return demoStore.addJob(newJob);
     }
   },
 
-  updateJob: async (id: number, data: any): Promise<Job> => {
+  updateJob: async (id: number, data: Partial<JobRequest>): Promise<Job> => {
     try {
       const res = await api.put<ApiResponse<Job>>(`/jobs/${id}`, data);
       return res.data.data;
     } catch (err: any) {
-      const idx = localJobs.findIndex(j => j.id === id);
-      if (idx !== -1) {
-        localJobs[idx] = { ...localJobs[idx], ...data };
-        return localJobs[idx];
-      }
-      return localJobs[0];
+      const updated = demoStore.updateJob(id, data);
+      if (updated) return updated;
+      throw new Error('Job not found');
     }
   },
 
-  updateJobStatus: async (id: number, status: string): Promise<Job> => {
+  publishJob: async (id: number): Promise<Job> => {
     try {
-      const res = await api.patch<ApiResponse<Job>>(`/jobs/${id}/status`, { status });
+      const res = await api.patch<ApiResponse<Job>>(`/jobs/${id}/publish`);
       return res.data.data;
     } catch (err: any) {
-      const idx = localJobs.findIndex(j => j.id === id);
-      if (idx !== -1) {
-        localJobs[idx] = { ...localJobs[idx], status: status as any };
-        return localJobs[idx];
-      }
-      return localJobs[0];
+      const updated = demoStore.updateJob(id, { status: 'OPEN' });
+      return updated!;
     }
+  },
+
+  closeJob: async (id: number): Promise<Job> => {
+    try {
+      const res = await api.patch<ApiResponse<Job>>(`/jobs/${id}/close`);
+      return res.data.data;
+    } catch (err: any) {
+      const updated = demoStore.updateJob(id, { status: 'CLOSED' });
+      return updated!;
+    }
+  },
+
+  updateJobStatus: async (id: number, status: 'DRAFT' | 'OPEN' | 'CLOSED'): Promise<Job> => {
+    return jobService.updateJob(id, { status });
   },
 
   deleteJob: async (id: number): Promise<void> => {
     try {
       await api.delete(`/jobs/${id}`);
     } catch (err: any) {
-      localJobs = localJobs.filter(j => j.id !== id);
+      const jobs = demoStore.getJobs().filter(j => j.id !== id);
+      demoStore.saveJobs(jobs);
     }
   },
 
   getMyJobs: async (params?: any): Promise<PagedResponse<Job>> => {
     try {
-      const res = await api.get<PagedResponse<Job>>('/jobs/my-jobs', { params });
+      const res = await api.get<PagedResponse<Job>>('/recruiter/jobs', { params });
       return res.data;
     } catch (err: any) {
+      const jobs = demoStore.getJobs().filter(j => j.recruiterId === 2 || j.recruiterId === 1);
       return {
-        content: localJobs,
+        content: jobs,
         page: 0,
         size: 10,
-        totalElements: localJobs.length,
+        totalElements: jobs.length,
         totalPages: 1,
         last: true,
       };

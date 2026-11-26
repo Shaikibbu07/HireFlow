@@ -34,7 +34,7 @@ export const ManageJobsPage: React.FC = () => {
 
   const handleStatusChange = async (jobId: number, status: string) => {
     try {
-      await jobService.updateJobStatus(jobId, status);
+      await jobService.updateJobStatus(jobId, status as any);
       toast.success(`Job marked as ${status}`);
       fetchJobs(page);
     } catch (err: any) {

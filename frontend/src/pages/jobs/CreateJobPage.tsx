@@ -26,7 +26,7 @@ export const CreateJobPage: React.FC = () => {
         title,
         description,
         location,
-        employmentType,
+        employmentType: employmentType as any,
         experienceMin,
         experienceMax,
         salaryMin,

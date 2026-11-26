@@ -38,7 +38,7 @@ export const authService = {
         const isRecruiter = data.email.includes('recruiter');
         const isAdmin = data.email.includes('admin');
         const role = isAdmin ? 'ADMIN' : isRecruiter ? 'RECRUITER' : 'CANDIDATE';
-        const name = isAdmin ? 'Admin User' : isRecruiter ? 'Alex Turner' : 'Sarah Jenkins';
+        const name = isAdmin ? 'Shaik Ibraheem (Admin)' : isRecruiter ? 'Alex Turner' : 'Sarah Jenkins';
 
         const mockUser: User = {
           id: isAdmin ? 1 : isRecruiter ? 2 : 3,

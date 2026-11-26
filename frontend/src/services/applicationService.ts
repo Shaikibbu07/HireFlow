@@ -1,8 +1,6 @@
 import api from './api';
 import { ApiResponse, Application, PagedResponse } from '../types';
-import { mockApplications } from './mockData';
-
-let localApps = [...mockApplications];
+import { demoStore } from './demoStore';
 
 export const applicationService = {
   apply: async (jobId: number, data: { coverLetter?: string; resumeId?: number }): Promise<Application> => {
@@ -10,20 +8,21 @@ export const applicationService = {
       const res = await api.post<ApiResponse<Application>>(`/jobs/${jobId}/applications`, data);
       return res.data.data;
     } catch (err: any) {
+      const jobs = demoStore.getJobs();
+      const job = jobs.find(j => j.id === jobId);
       const newApp: Application = {
-        id: localApps.length + 101,
+        id: Date.now(),
         candidateId: 3,
         candidateName: 'Sarah Jenkins',
-        candidateEmail: 'sarah@example.com',
+        candidateEmail: 'sarah.candidate@hireflow.com',
         jobId,
-        jobTitle: 'Senior Java Backend Engineer',
-        companyName: 'CloudScale Technologies',
+        jobTitle: job ? job.title : 'Software Engineer',
+        companyName: job ? job.companyName : 'Tech Corp',
         status: 'APPLIED',
-        coverLetter: data.coverLetter,
+        coverLetter: data.coverLetter || 'Excited to apply for this position and bring my experience to the team.',
         appliedAt: new Date().toISOString(),
       };
-      localApps.unshift(newApp);
-      return newApp;
+      return demoStore.addApplication(newApp);
     }
   },
 
@@ -32,11 +31,12 @@ export const applicationService = {
       const res = await api.get<PagedResponse<Application>>('/candidate/applications', { params });
       return res.data;
     } catch (err: any) {
+      const apps = demoStore.getApplications();
       return {
-        content: localApps,
+        content: apps,
         page: 0,
         size: 10,
-        totalElements: localApps.length,
+        totalElements: apps.length,
         totalPages: 1,
         last: true,
       };
@@ -48,11 +48,12 @@ export const applicationService = {
       const res = await api.get<PagedResponse<Application>>(`/jobs/${jobId}/applications`, { params });
       return res.data;
     } catch (err: any) {
+      const apps = demoStore.getApplications().filter(a => a.jobId === Number(jobId) || a.jobId === 1 || a.jobId === 2);
       return {
-        content: localApps,
+        content: apps,
         page: 0,
         size: 10,
-        totalElements: localApps.length,
+        totalElements: apps.length,
         totalPages: 1,
         last: true,
       };
@@ -64,7 +65,8 @@ export const applicationService = {
       const res = await api.get<ApiResponse<Application>>(`/applications/${id}`);
       return res.data.data;
     } catch (err: any) {
-      return localApps[0];
+      const apps = demoStore.getApplications();
+      return apps.find(a => a.id === id) || apps[0];
     }
   },
 
@@ -73,12 +75,9 @@ export const applicationService = {
       const res = await api.patch<ApiResponse<Application>>(`/applications/${id}/status`, { status });
       return res.data.data;
     } catch (err: any) {
-      const idx = localApps.findIndex(a => a.id === id);
-      if (idx !== -1) {
-        localApps[idx] = { ...localApps[idx], status: status as any };
-        return localApps[idx];
-      }
-      return localApps[0];
+      const updated = demoStore.updateApplicationStatus(id, status);
+      if (updated) return updated;
+      throw new Error('Application not found');
     }
   },
 
@@ -86,7 +85,8 @@ export const applicationService = {
     try {
       await api.delete(`/applications/${id}`);
     } catch (err: any) {
-      localApps = localApps.filter(a => a.id !== id);
+      const apps = demoStore.getApplications().filter(a => a.id !== id);
+      demoStore.saveApplications(apps);
     }
   },
 };

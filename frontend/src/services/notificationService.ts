@@ -1,8 +1,6 @@
 import api from './api';
 import { ApiResponse, Notification, PagedResponse } from '../types';
-import { mockNotifications } from './mockData';
-
-let localNotifs = [...mockNotifications];
+import { demoStore } from './demoStore';
 
 export const notificationService = {
   getNotifications: async (params?: any): Promise<PagedResponse<Notification>> => {
@@ -10,11 +8,12 @@ export const notificationService = {
       const res = await api.get<PagedResponse<Notification>>('/notifications', { params });
       return res.data;
     } catch (err: any) {
+      const notifs = demoStore.getNotifications();
       return {
-        content: localNotifs,
+        content: notifs,
         page: 0,
         size: 10,
-        totalElements: localNotifs.length,
+        totalElements: notifs.length,
         totalPages: 1,
         last: true,
       };
@@ -26,7 +25,7 @@ export const notificationService = {
       const res = await api.get<ApiResponse<{ unreadCount: number }>>('/notifications/unread-count');
       return res.data.data.unreadCount;
     } catch (err: any) {
-      return localNotifs.filter(n => !n.isRead).length;
+      return demoStore.getNotifications().filter(n => !n.isRead).length;
     }
   },
 
@@ -34,8 +33,7 @@ export const notificationService = {
     try {
       await api.patch(`/notifications/${id}/read`);
     } catch (err: any) {
-      const n = localNotifs.find(item => item.id === id);
-      if (n) n.isRead = true;
+      demoStore.markNotificationRead(id);
     }
   },
 
@@ -43,7 +41,7 @@ export const notificationService = {
     try {
       await api.patch('/notifications/read-all');
     } catch (err: any) {
-      localNotifs.forEach(n => (n.isRead = true));
+      demoStore.markAllNotificationsRead();
     }
   },
 };

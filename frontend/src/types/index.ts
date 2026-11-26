@@ -52,6 +52,10 @@ export interface Job {
   updatedAt?: string;
 }
 
+export type JobRequest = Omit<Job, 'id' | 'recruiterId' | 'recruiterName' | 'createdAt' | 'updatedAt' | 'status'> & {
+  status?: 'DRAFT' | 'OPEN' | 'CLOSED';
+};
+
 export interface Application {
   id: number;
   candidateId: number;

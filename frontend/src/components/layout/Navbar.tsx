@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { notificationService } from '../../services/notificationService';
-import { FiBriefcase, FiBell, FiUser, FiLogOut } from 'react-icons/fi';
+import { ArchitectureModal } from '../common/ArchitectureModal';
+import { FiBriefcase, FiBell, FiUser, FiLogOut, FiLayers } from 'react-icons/fi';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [isArchModalOpen, setIsArchModalOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -49,8 +51,29 @@ export const Navbar: React.FC = () => {
           </span>
         </Link>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <Link to="/jobs" style={{ color: '#334155', fontWeight: 500, fontSize: '0.95rem' }}>Browse Jobs</Link>
+
+          <button
+            onClick={() => setIsArchModalOpen(true)}
+            style={{
+              background: '#f1f5f9',
+              color: '#334155',
+              border: '1px solid #cbd5e1',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer'
+            }}
+            title="View full architectural design, state machine, and database ERD"
+          >
+            <FiLayers size={14} color="#2563eb" />
+            <span>Architecture</span>
+          </button>
 
           {user?.role === 'CANDIDATE' && (
             <>
@@ -141,6 +164,7 @@ export const Navbar: React.FC = () => {
           )}
         </div>
       </div>
+      <ArchitectureModal isOpen={isArchModalOpen} onClose={() => setIsArchModalOpen(false)} />
     </nav>
   );
 };
