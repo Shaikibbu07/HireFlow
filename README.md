@@ -2,6 +2,8 @@
 
 A full-stack recruitment platform that manages the complete hiring lifecycle. Built with **Spring Boot 3**, **React**, **TypeScript**, and **PostgreSQL**.
 
+🌐 **Live Demo:** [https://shaikibbu07.github.io/HireFlow/](https://shaikibbu07.github.io/HireFlow/)
+
 ![Java](https://img.shields.io/badge/Java-17-orange?style=flat-square&logo=openjdk)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-green?style=flat-square&logo=spring-boot)
 ![React](https://img.shields.io/badge/React-18-blue?style=flat-square&logo=react)
