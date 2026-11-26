@@ -45,6 +45,7 @@ public class User {
     private Role role;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean isActive = true;
 
     @CreationTimestamp
